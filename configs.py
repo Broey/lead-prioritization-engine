@@ -1,0 +1,367 @@
+from copy import deepcopy
+
+
+CONSTRUCTION_CONFIG = {
+    "profile_key": "construction",
+    "industry_name": "Construction",
+    "pipeline_model": "sqft",
+    "pipeline_inputs": {
+        "default_sqft": 10000,
+        "price_per_sqft": 1,
+    },
+    "target_roles": [
+        "Architect",
+        "Engineer",
+        "Consultant",
+        "Builder",
+        "General Contractor",
+        "Contractor",
+        "Project Manager",
+        "Estimator",
+        "Facilities Director",
+        "Owner",
+        "Operations Manager",
+        "Maintenance Manager",
+    ],
+    "adjacent_roles": [
+        "Sales Manager",
+        "Designer",
+        "Procurement Manager",
+        "Operations Coordinator",
+        "Facilities Manager",
+    ],
+    "non_target_roles": [
+        "Homeowner",
+        "Influencer",
+        "Vendor",
+        "Unknown",
+        "Intern",
+        "Student",
+        "Job Seeker",
+        "Personal User",
+    ],
+    "high_intent_keywords": [
+        "quote",
+        "pricing",
+        "bid",
+        "rfq",
+        "active job",
+        "active project",
+        "urgent",
+        "asap",
+        "materials",
+        "sourcing",
+        "spec review",
+        "rep support",
+        "roof assessment",
+        "commercial building",
+        "system compatibility",
+        "submittal",
+    ],
+    "medium_intent_keywords": [
+        "consultation",
+        "planning",
+        "future",
+        "upcoming",
+        "evaluating",
+        "early stage",
+        "project",
+        "commercial",
+        "facility",
+        "development",
+    ],
+    "low_intent_keywords": [
+        "just looking for information",
+        "looking at options",
+        "house repair question",
+        "collaboration request",
+        "learning about products",
+        "personal project",
+    ],
+    "support_keywords": [
+        "product support",
+        "technical support",
+        "customer service",
+        "warranty",
+        "compatibility question",
+        "help",
+        "issue",
+    ],
+    "disqualifier_keywords": [
+        "spam",
+        "test",
+        "asdf",
+        "lorem ipsum",
+        "dummy",
+        "n/a",
+        "test submission",
+        "job application",
+        "resume",
+    ],
+    "supported_countries": [
+        "USA",
+        "United States",
+        "United States of America",
+        "Canada",
+    ],
+    "scoring_signals": {
+        "icp": [
+            "commercial construction roles",
+            "specifier and contractor personas",
+            "commercial entity/company fit",
+        ],
+        "intent": [
+            "quote or pricing requests",
+            "active jobs or urgent demand",
+            "spec review or technical system evaluation",
+        ],
+        "qualification": [
+            "project context quality",
+            "business contact completeness",
+            "supported geography",
+        ],
+    },
+    "required_handoff_fields": [
+        "project_location",
+        "project_scope",
+        "product_system_need",
+        "timeline",
+    ],
+    "missing_info_fields": [
+        "project_location",
+        "project_scope",
+        "product_system_need",
+        "timeline",
+    ],
+    "dashboard_labels": {
+        "sales_qualified": "Sales-qualified leads",
+        "handoff_ready": "Handoff-ready leads",
+        "needs_enrichment": "Needs enrichment before handoff",
+        "queue_ready": "Route to Sales",
+        "queue_review": "Needs Review",
+        "queue_routed_away": "Routed Away",
+        "key_routing_detail": "Project Location",
+        "key_routing_detail_captured": "Project Location Captured",
+        "context_label": "Project Context",
+        "context_captured": "Project Context Captured",
+        "intent_captured": "Quote / Pricing Intent",
+        "technical_review": "Technical Review Needed",
+    },
+    "dashboard_copy": {
+        "handoff_title": "Handoff Ready",
+        "handoff_description": "Shows how many sales-qualified leads include the routing details needed for territory handoff.",
+        "handoff_definition": "Sales-qualified leads met the scoring threshold. Confirm project location, scope, product/system need, and timing before handoff.",
+        "missing_info": "Construction handoff gaps usually come from missing project location, project scope, product/system need, or timeline detail.",
+        "source_quality": "Judge construction sources on whether they create sales-qualified opportunities with enough project detail for territory routing.",
+    },
+    "source_quality_assumptions": {
+        "pipeline_allocation": "per_actionable_lead",
+        "penalize_missing_fields": [
+            "project_location",
+            "project_scope",
+            "product_system_need",
+            "timeline",
+        ],
+    },
+}
+
+
+SAAS_CONFIG = {
+    "profile_key": "saas",
+    "industry_name": "SaaS",
+    "pipeline_model": "deal_value",
+    "pipeline_inputs": {
+        "avg_deal_value": 25000,
+    },
+    "target_roles": [
+        "VP Marketing",
+        "Head of Marketing",
+        "Demand Generation Manager",
+        "Growth Manager",
+        "RevOps Manager",
+        "Sales Operations Manager",
+        "Revenue Operations",
+        "Marketing Operations Manager",
+        "Founder",
+        "CEO",
+        "COO",
+        "Director of Sales",
+        "VP Sales",
+    ],
+    "adjacent_roles": [
+        "Marketing Manager",
+        "Sales Manager",
+        "Product Manager",
+        "Operations Manager",
+        "Business Development Manager",
+    ],
+    "non_target_roles": [
+        "Student",
+        "Job Seeker",
+        "Intern",
+        "Vendor",
+        "Consultant selling services",
+        "Influencer",
+        "Personal User",
+        "Unknown",
+    ],
+    "high_intent_keywords": [
+        "demo",
+        "pricing",
+        "quote",
+        "implementation",
+        "buying",
+        "evaluating vendors",
+        "replace current tool",
+        "sales team",
+        "marketing team",
+        "crm integration",
+        "contract",
+        "rollout",
+        "budget approved",
+        "urgent",
+        "security review",
+        "procurement",
+    ],
+    "medium_intent_keywords": [
+        "exploring",
+        "evaluating",
+        "comparing",
+        "researching",
+        "planning",
+        "future",
+        "interested",
+        "learning about",
+        "need more information",
+        "possible fit",
+    ],
+    "low_intent_keywords": [
+        "student project",
+        "school assignment",
+        "job application",
+        "partnership",
+        "guest post",
+        "backlink",
+        "vendor pitch",
+        "just browsing",
+        "personal use",
+    ],
+    "support_keywords": [
+        "login issue",
+        "password",
+        "bug",
+        "account access",
+        "billing issue",
+        "cancel subscription",
+        "technical support",
+        "customer support",
+    ],
+    "disqualifier_keywords": [
+        "student project",
+        "job application",
+        "resume",
+        "backlink",
+        "guest post",
+        "vendor pitch",
+        "spam",
+        "test submission",
+    ],
+    "supported_countries": [
+        "USA",
+        "United States",
+        "Canada",
+    ],
+    "scoring_signals": {
+        "icp": [
+            "revenue, marketing, and ops leadership roles",
+            "commercial software buyer personas",
+            "company fit and business contact quality",
+        ],
+        "intent": [
+            "demo or pricing requests",
+            "vendor evaluation or replacement motion",
+            "implementation, rollout, integration, or procurement urgency",
+        ],
+        "qualification": [
+            "use-case clarity",
+            "buying timeline signals",
+            "supported geography",
+        ],
+    },
+    "required_handoff_fields": [
+        "key_routing_detail",
+        "decision_role",
+        "buying_timeline",
+        "pricing_or_demo_intent",
+    ],
+    "missing_info_fields": [
+        "key_routing_detail",
+        "buying_timeline",
+        "pricing_or_demo_intent",
+        "decision_role",
+    ],
+    "dashboard_labels": {
+        "sales_qualified": "Sales-qualified leads",
+        "handoff_ready": "Handoff-ready leads",
+        "needs_enrichment": "Needs enrichment before handoff",
+        "queue_ready": "Route to Sales",
+        "queue_review": "Needs Review",
+        "queue_routed_away": "Routed Away",
+        "key_routing_detail": "Key Routing Detail",
+        "key_routing_detail_captured": "Key Routing Detail Captured",
+        "context_label": "Use Case Context",
+        "context_captured": "Use Case Context Captured",
+        "intent_captured": "Demo / Pricing Intent",
+        "technical_review": "Technical / Integration Review",
+    },
+    "dashboard_copy": {
+        "handoff_title": "Handoff Readiness",
+        "handoff_description": "Shows how many sales-qualified leads include the routing details needed for segment or account handoff.",
+        "handoff_definition": "Sales-qualified leads met the scoring threshold. Confirm use case, buying context, decision role, timeline, and demo or pricing intent before handoff.",
+        "missing_info": "SaaS handoff gaps usually come from missing use case context, buying timeline, demo or pricing intent, or decision-role detail.",
+        "source_quality": "Judge SaaS sources on whether they create sales-qualified opportunities with enough use-case and routing detail for sales segmentation.",
+    },
+    "source_quality_assumptions": {
+        "pipeline_allocation": "per_actionable_lead",
+        "penalize_missing_fields": [
+            "key_routing_detail",
+            "buying_timeline",
+            "pricing_or_demo_intent",
+            "decision_role",
+        ],
+    },
+}
+
+
+def _normalize_list(values):
+    return [str(v).strip().lower() for v in values]
+
+
+def _normalized_config(raw_config):
+    config = deepcopy(raw_config)
+    config["pipeline_inputs"] = deepcopy(raw_config.get("pipeline_inputs", {}))
+    config["scoring_signals"] = deepcopy(raw_config.get("scoring_signals", {}))
+    config["required_handoff_fields"] = list(raw_config.get("required_handoff_fields", []))
+    config["missing_info_fields"] = list(raw_config.get("missing_info_fields", []))
+    config["dashboard_labels"] = deepcopy(raw_config.get("dashboard_labels", {}))
+    config["dashboard_copy"] = deepcopy(raw_config.get("dashboard_copy", {}))
+    config["source_quality_assumptions"] = deepcopy(raw_config.get("source_quality_assumptions", {}))
+    for key in [
+        "target_roles",
+        "adjacent_roles",
+        "non_target_roles",
+        "high_intent_keywords",
+        "medium_intent_keywords",
+        "low_intent_keywords",
+        "support_keywords",
+        "disqualifier_keywords",
+        "supported_countries",
+    ]:
+        config[key] = _normalize_list(config.get(key, []))
+    return config
+
+
+PROFILE_CONFIGS = {
+    "construction": _normalized_config(CONSTRUCTION_CONFIG),
+    "saas": _normalized_config(SAAS_CONFIG),
+}

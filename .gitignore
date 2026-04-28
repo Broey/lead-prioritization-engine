@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / frontend build artifacts
+node_modules/
+dist/
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/vite*.log
+frontend/vite*.err.log
+
+# Local environment files
+.env
+.env.*
+
+# Generated scored exports
+scored_leads*.csv
